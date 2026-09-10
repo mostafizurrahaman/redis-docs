@@ -262,14 +262,14 @@ Operating System decides when to sync
 
    ### 3 Types of Redis Client:
 
-                                                               #### Programming Language Library:
-                                                                           - redis-py  (Python)
-                                                                           - node-redis, ioredis (Javascript/ Node Js)
-                                                                           - Jedis, lettuce (Java)
-                                                                           - Predis (PHP)
+                                                                  #### Programming Language Library:
+                                                                              - redis-py  (Python)
+                                                                              - node-redis, ioredis (Javascript/ Node Js)
+                                                                              - Jedis, lettuce (Java)
+                                                                              - Predis (PHP)
 
-                                                               #### GUI Client : Redis Insight
-                                                               #### CLI Client: redis-cli
+                                                                  #### GUI Client : Redis Insight
+                                                                  #### CLI Client: redis-cli
 
 ## Redis Cli:
 
@@ -1274,3 +1274,293 @@ BRPOP   → Blocking Right Pop
 LPUSHX  → Left Push if key Exists
 RPUSHX  → Right Push if key Exists
 ```
+
+# Redis Set Commands
+
+## 1. `SADD` — TO ADD
+
+To add one or more members to a Set.
+
+```redis
+SADD key value
+```
+
+Example:
+
+```redis
+SADD country bangladesh india australia
+```
+
+---
+
+## 2. `SPOP` — GET + REMOVE RANDOM ITEM
+
+To get and remove random member(s) from a Set.
+
+```redis
+SPOP key
+```
+
+Example:
+
+```redis
+SPOP country
+```
+
+> ⚠️ `SPOP` removes the item.
+
+---
+
+## 3. `SREM` — REMOVE SPECIFIC ITEM
+
+To remove specific member(s) from a Set.
+
+```redis
+SREM key value
+```
+
+Example:
+
+```redis
+SREM country india
+```
+
+---
+
+## 4. `SCARD` — COUNT
+
+To count the total number of members in a Set.
+
+```redis
+SCARD key
+```
+
+Example:
+
+```redis
+SCARD country
+```
+
+---
+
+## 5. `SMEMBERS` — SEE MEMBERS
+
+To get all members of a Set.
+
+```redis
+SMEMBERS key
+```
+
+Example:
+
+```redis
+SMEMBERS country
+```
+
+---
+
+## 6. `SISMEMBER` — CHECK MEMBER
+
+To check whether a specific value exists in a Set.
+
+```redis
+SISMEMBER key value
+```
+
+Example:
+
+```redis
+SISMEMBER country bangladesh
+```
+
+Result:
+
+```text
+1 → Member exists
+0 → Member does not exist
+```
+
+---
+
+## 7. `SMOVE` — MOVE MEMBER
+
+To move a member from one Set to another Set.
+
+```redis
+SMOVE source destination member
+```
+
+Example:
+
+```redis
+SMOVE newFriends oldFriends osman
+```
+
+> `osman` will be removed from `newFriends` and added to `oldFriends`.
+
+---
+
+## 8. `SRANDMEMBER` — GET RANDOM VALUE
+
+To get a random member from a Set **without removing it**.
+
+```redis
+SRANDMEMBER key
+```
+
+Example:
+
+```redis
+SRANDMEMBER country
+```
+
+> ⚠️ `SRANDMEMBER` does NOT remove the member.
+
+---
+
+# Set Operations
+
+## 9. `SUNION` — UNION SETS
+
+To get all unique members from multiple Sets.
+
+```redis
+SUNION key1 key2
+```
+
+Example:
+
+```redis
+SUNION newFriends oldFriends
+```
+
+---
+
+## 10. `SUNIONSTORE` — STORE UNION
+
+To perform a union and store the result in a new Set.
+
+```redis
+SUNIONSTORE destination key1 key2
+```
+
+Example:
+
+```redis
+SUNIONSTORE allFriends newFriends oldFriends
+```
+
+---
+
+## 11. `SINTER` — INTERSECTION
+
+To get members that exist in **all specified Sets**.
+
+```redis
+SINTER key1 key2
+```
+
+Example:
+
+```redis
+SINTER newFriends oldFriends
+```
+
+> Returns only common members.
+
+---
+
+## 12. `SINTERSTORE` — STORE INTERSECTION
+
+To perform an intersection and store the result in another Set.
+
+```redis
+SINTERSTORE destination key1 key2
+```
+
+Example:
+
+```redis
+SINTERSTORE commonFriends newFriends oldFriends
+```
+
+---
+
+## 13. `SDIFF` — SET DIFFERENCE
+
+To get members that exist in the **first Set but not in the other Sets**.
+
+```redis
+SDIFF key1 key2
+```
+
+Example:
+
+```redis
+SDIFF newFriends oldFriends
+```
+
+> Returns members that are in `newFriends` but not in `oldFriends`.
+
+---
+
+## 14. `SDIFFSTORE` — STORE DIFFERENCE
+
+To perform a Set difference and store the result in another Set.
+
+```redis
+SDIFFSTORE destination key1 key2
+```
+
+Example:
+
+```redis
+SDIFFSTORE onlyNewFriends newFriends oldFriends
+```
+
+---
+
+## 15. `SSCAN` — SCAN MEMBERS
+
+To iterate through members of a large Set.
+
+```redis
+SSCAN key cursor
+```
+
+Example:
+
+```redis
+SSCAN country 0
+```
+
+> Useful when you don't want to retrieve a very large Set using `SMEMBERS`.
+
+---
+
+# Quick Revision
+
+```text
+SADD          → TO ADD
+SPOP          → GET + REMOVE RANDOM ITEM
+SREM          → REMOVE SPECIFIC ITEM
+SCARD         → COUNT MEMBERS
+SMEMBERS      → SEE ALL MEMBERS
+SISMEMBER     → CHECK MEMBER
+SMOVE         → MOVE MEMBER BETWEEN SETS
+SRANDMEMBER   → GET RANDOM MEMBER
+
+SUNION        → UNION SETS
+SUNIONSTORE   → STORE UNION
+
+SINTER        → GET COMMON MEMBERS
+SINTERSTORE   → STORE INTERSECTION
+
+SDIFF         → GET DIFFERENCE
+SDIFFSTORE    → STORE DIFFERENCE
+
+SSCAN         → SCAN/ITERATE SET MEMBERS
+```
+
+> **Remember:** `SPOP` removes the random member, while `SRANDMEMBER` only reads
+> the random member.
